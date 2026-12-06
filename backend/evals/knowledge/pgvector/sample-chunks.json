@@ -1,0 +1,21 @@
+{
+  "_about": "8 HAND-WRITTEN chunks from 02-pgvector/03-similarity-queries.md §6, worded from FACTS.md. Real ingest from the PDFs is Part 3. docIds start with 'sample-' so they never collide with real documents; 'key' is a short label for printing and eval cases, not stored.",
+  "chunks": [
+    { "key": "ship-1", "docId": "sample-shipping-policy", "docTitle": "Shipping Policy", "page": 1, "section": "2.1", "sectionTitle": "Delivery Zones, Delivery Times and Shipping Charges", "chunkIndex": 0,
+      "content": "Zone A (metro cities) delivers in 2–3 days, zone B (tier-2 cities such as Jaipur, Lucknow and Kochi) in 4–5 days, and zone C (remote areas) in 6–8 days, counted from the date the order is shipped." },
+    { "key": "ship-2", "docId": "sample-shipping-policy", "docTitle": "Shipping Policy", "page": 1, "section": "3.1", "sectionTitle": "When a Delivery Counts as Delayed", "chunkIndex": 1,
+      "content": "A delivery counts as delayed after the maximum delivery days plus 2 grace days: zone A after 5 days, zone B after 7 days, zone C after 10 days." },
+    { "key": "ship-3", "docId": "sample-shipping-policy", "docTitle": "Shipping Policy", "page": 1, "section": "2.2", "sectionTitle": "Free Shipping", "chunkIndex": 2,
+      "content": "Shipping is free on orders above ₹999. Otherwise the shipping charge is ₹49 in zone A, ₹79 in zone B and ₹99 in zone C." },
+    { "key": "ret-1", "docId": "sample-return-policy", "docTitle": "Return Policy", "page": 1, "section": "2", "sectionTitle": "Return Windows", "chunkIndex": 0,
+      "content": "Phones, audio, wearables and accessories can be returned within 7 days of delivery; laptops within 10 days. Items must be unused and in the original box." },
+    { "key": "ret-2", "docId": "sample-return-policy", "docTitle": "Return Policy", "page": 1, "section": "3.1", "sectionTitle": "Reporting an Item Damaged on Arrival", "chunkIndex": 1,
+      "content": "Items damaged on arrival must be reported within 48 hours of delivery, with photos. The customer can choose a replacement or a full refund." },
+    { "key": "ref-1", "docId": "sample-refund-policy", "docTitle": "Refund Policy", "page": 1, "section": "2", "sectionTitle": "Refund Timeline After a Return Is Picked Up", "chunkIndex": 0,
+      "content": "Refunds are processed within 5–7 business days after the return is picked up, back to the original payment method." },
+    { "key": "war-1", "docId": "sample-warranty-policy", "docTitle": "Warranty Policy", "page": 2, "section": "3.1", "sectionTitle": "Coverage Period and Covered Defects", "chunkIndex": 0,
+      "content": "Laptops, phones and wearables are covered for 12 months from delivery against manufacturing defects such as battery, display, motherboard and charging port faults. Audio and accessories are covered for 6 months." },
+    { "key": "war-2", "docId": "sample-warranty-policy", "docTitle": "Warranty Policy", "page": 3, "section": "4.2", "sectionTitle": "Exclusions: What the Warranty Does Not Cover", "chunkIndex": 1,
+      "content": "The warranty does not cover physical damage, liquid damage or unauthorised repair." }
+  ]
+}
