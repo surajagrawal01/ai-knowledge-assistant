@@ -1,0 +1,21 @@
+{
+  "_about": "Real-model retrieval checks over the 8 sample chunks. Orderings only, never fixed thresholds (same rule as Part 1). 'core' checks decide pass/fail; 'info' checks show known weaknesses and are reported, not scored.",
+  "top": [
+    { "id": "P01", "level": "core", "question": "When does a delivery count as delayed?", "expected": "ship-2" },
+    { "id": "P02", "level": "core", "question": "How many days does delivery take in zone B?", "expected": "ship-1" },
+    { "id": "P03", "level": "core", "question": "Do I have to pay for shipping?", "expected": "ship-3" },
+    { "id": "P04", "level": "core", "question": "Can I return my laptop?", "expected": "ret-1" },
+    { "id": "P05", "level": "core", "question": "My phone arrived with a cracked screen, what should I do?", "expected": "ret-2" },
+    { "id": "P06", "level": "core", "question": "When will I get my money back after the return?", "expected": "ref-1" },
+    { "id": "P07", "level": "core", "question": "How long is the warranty on my phone?", "expected": "war-1" },
+    { "id": "P08", "level": "core", "question": "I spilled water on my laptop. Will the warranty cover it?", "expected": "war-2" },
+    { "id": "P09", "level": "info", "question": "My order to Jaipur shipped 9 days ago. Is that late?", "expected": "ship-2",
+      "note": "The worked example in 03-similarity-queries.md §6. Search must find the delay rule; it does NOT know 9 > 7 (Mini 1's tools do)." }
+  ],
+  "outOfScope": [
+    { "id": "N01", "question": "Do you sell refrigerators?" },
+    { "id": "N02", "question": "What is the capital of France?" }
+  ],
+  "filter": { "id": "F01", "question": "How long is the warranty on my phone?", "docIds": ["sample-shipping-policy"],
+    "note": "With a doc filter, every hit must come from that document, even though the best answer lives elsewhere." }
+}

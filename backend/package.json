@@ -21,7 +21,14 @@
     "try:embed": "tsx --env-file=.env scripts/knowledge/try-embed.ts",
     "play:embed": "tsx --env-file=.env scripts/knowledge/embed-playground.ts",
     "test:embed": "tsx --env-file=.env --test evals/knowledge/embeddings.offline.test.ts",
-    "eval:embed": "tsx --env-file=.env evals/knowledge/embeddings/run.ts"
+    "eval:embed": "tsx --env-file=.env evals/knowledge/embeddings/run.ts",
+    "check:pgvector": "tsx --env-file=.env scripts/knowledge/check-pgvector.ts",
+    "kb:sample": "tsx --env-file=.env scripts/knowledge/seed-sample-chunks.ts",
+    "try:search": "tsx --env-file=.env scripts/knowledge/try-search.ts",
+    "explain:search": "tsx --env-file=.env scripts/knowledge/explain-search.ts",
+    "test:pgvector": "tsx --env-file=.env --test evals/knowledge/pgvector.offline.test.ts",
+    "test:pgvector:db": "tsx --env-file=.env --test evals/knowledge/pgvector.db.test.ts",
+    "eval:pgvector": "tsx --env-file=.env evals/knowledge/pgvector/run.ts"
   },
   "keywords": [],
   "author": "",
