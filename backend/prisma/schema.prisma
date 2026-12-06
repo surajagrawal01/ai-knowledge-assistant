@@ -168,3 +168,25 @@ model Ticket {
   @@index([customerId])
   @@map("tickets")
 }
+
+// ── Mini 2 · Part 2: the knowledge base ──────────────────────────────────────
+// One row = one chunk of a policy document. The vector column is Unsupported:
+// Prisma can create it and read/write every OTHER column, but every query that
+// touches `embedding` is raw SQL in src/modules/knowledge/chunk-store.ts.
+// The pgvector extension itself is enabled by the migration (CREATE EXTENSION).
+model DocumentChunk {
+  id           String                      @id // "shipping-policy#004" (docId#chunkIndex)
+  docId        String                      @map("doc_id") // "shipping-policy"
+  docTitle     String                      @map("doc_title") // "Shipping Policy" (for citations)
+  page         Int? // 2; null for faq.md (no pages)
+  section      String? // "3.1"
+  sectionTitle String?                     @map("section_title") // "When a delivery counts as delayed"
+  chunkIndex   Int                         @map("chunk_index") // order inside the document, from 0
+  content      String // the text that was embedded and that the LLM will read
+  contentHash  String                      @map("content_hash") // "sha256:…" → skip re-embedding unchanged chunks
+  embedding    Unsupported("vector(768)")? // gemini-embedding-001, 768 dims, normalised, RETRIEVAL_DOCUMENT
+  createdAt    DateTime                    @default(now()) @map("created_at")
+
+  @@unique([docId, chunkIndex]) // one "chunk 3" per document → re-ingest is an upsert, never a duplicate
+  @@map("document_chunks")
+}
