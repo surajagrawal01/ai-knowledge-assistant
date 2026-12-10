@@ -1,21 +1,30 @@
+// Part 2 glue: embed() from Part 1 + the chunk store. Plain TypeScript, no Express.
 //
 //   storeChunks(chunks)        validate → hash → skip unchanged → embed (RETRIEVAL_DOCUMENT) → upsert
 //   searchKnowledge(question)  embed (RETRIEVAL_QUERY) → ORDER BY embedding <=> q LIMIT k, above minScore
 //
+// Part 3 builds on these: its ingest produces ChunkInput[] from PDFs and calls storeChunks;
+// its searchPolicies() wraps searchKnowledge with tuned topK / minScore.
 import { createHash } from "node:crypto";
+import { Prisma } from "@prisma/client";
 import { z } from "zod";
-import { embed } from "../../core/llm.js";
+import { embed, LlmApiError } from "../../core/llm.js";
 import { deleteDocChunks, getStoredChunks, searchByVector, upsertChunks, type StoredChunk, type StoredChunkInfo } from "./chunk-store.js";
 import {
     ChunkInputSchema,
     SearchOptionsSchema,
+    SearchPoliciesInputSchema,
     type ChunkHit,
     type ChunkInput,
+    type PolicyResult,
     type SearchOptions,
+    type SearchPoliciesInput,
+    type SearchPoliciesOutput,
     type StoreResult,
 } from "./knowledge.schema.js";
 
 // "shipping-policy#004": stable, readable, and the same on every re-ingest.
+// Part 4 cites chunks by this id, so it must not change when nothing changed.
 export function chunkId(docId: string, chunkIndex: number): string {
     return `${docId}#${String(chunkIndex).padStart(3, "0")}`;
 }
@@ -74,6 +83,7 @@ export async function storeChunks(inputs: ChunkInput[]): Promise<StoreResult> {
 }
 
 // Nearest chunks to a question, best first. [] means "nothing close enough":
+// Part 4 turns that into "I couldn't find this" (rule 20), never a guess.
 export async function searchKnowledge(question: string, options: SearchOptions = {}): Promise<ChunkHit[]> {
     if (question.trim() === "") throw new Error("searchKnowledge: question must not be blank");
     const resolved = SearchOptionsSchema.parse(options);
@@ -88,4 +98,49 @@ export async function searchKnowledge(question: string, options: SearchOptions =
 
 export async function deleteDocument(docId: string): Promise<number> {
     return deleteDocChunks(docId);
+}
+
+// ── Part 3: searchPolicies ───────────────────────────────────────────────────────────────
+//
+// The function Part 4 (RAG) and Mini 3 (agent tool) call. It adds three things on top of
+// searchKnowledge: input validation, the TUNED topK/minScore defaults, and errors as data.
+//   validate → embed(question, RETRIEVAL_QUERY) → nearest chunks above minScore → shaped results
+
+// Failures that are "the outside world", not bugs: the embedding API, or the database being
+// unreachable (checked: with the DB down, Prisma throws PrismaClientKnownRequestError, code
+// ECONNREFUSED). Anything else (a TypeError, a Zod error on our own rows) is a bug and is thrown.
+function isInfrastructureError(err: unknown): boolean {
+    return (
+        err instanceof LlmApiError ||
+        err instanceof Prisma.PrismaClientKnownRequestError ||
+        err instanceof Prisma.PrismaClientInitializationError ||
+        err instanceof Prisma.PrismaClientUnknownRequestError
+    );
+}
+
+export async function searchPolicies(input: SearchPoliciesInput): Promise<SearchPoliciesOutput> {
+    const parsed = SearchPoliciesInputSchema.safeParse(input);
+    if (!parsed.success) {
+        return { ok: false, code: "INVALID_INPUT", message: parsed.error.issues.map((i) => `${i.path.join(".") || "input"}: ${i.message}`).join("; ") };
+    }
+    const { query, topK, minScore, docIds } = parsed.data;
+    try {
+        const hits = await searchKnowledge(query, { topK, minScore, ...(docIds ? { docIds } : {}) });
+        // chunkIndex is internal (ordering inside a document); the contract doesn't expose it.
+        return { ok: true, results: hits.map(({ chunkIndex: _chunkIndex, ...rest }) => rest) };
+    } catch (err) {
+        if (!isInfrastructureError(err)) throw err;
+        // Log the real cause on the server; the caller (and the model, in Mini 3) gets a short, safe message.
+        const code = err instanceof Prisma.PrismaClientKnownRequestError ? err.code : err instanceof LlmApiError ? err.status : null;
+        console.error(`[knowledge] searchPolicies failed: ${err instanceof Error ? err.name : "error"} ${code ?? ""}`.trim());
+        return { ok: false, code: "SEARCH_FAILED", message: "Policy search is unavailable right now. Try again later." };
+    }
+}
+
+// "Warranty Policy, p.3, §4.2 (Exclusions: …)" or 'FAQ, "Can I cancel my order?"'.
+// Built from metadata in code, never from an LLM's memory (05-metadata-and-citations.md §3).
+export function formatCitation(r: Pick<PolicyResult, "docTitle" | "page" | "section" | "sectionTitle">): string {
+    if (r.section === null) return r.sectionTitle ? `${r.docTitle}, "${r.sectionTitle}"` : r.docTitle;
+    const parts = [r.docTitle, r.page !== null ? `p.${r.page}` : null, `§${r.section}`].filter(Boolean).join(", ");
+    return r.sectionTitle ? `${parts} (${r.sectionTitle})` : parts;
 }
