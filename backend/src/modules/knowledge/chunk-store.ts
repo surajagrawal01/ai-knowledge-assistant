@@ -1,4 +1,5 @@
 // The ONLY file that writes vector SQL
+// Same idea as core/llm.ts being the only file that talks to Gemini: ingest and search
 // call the plain functions below; nobody else touches `embedding`.
 //
 // Prisma declares `embedding` as Unsupported("vector(768)"), so:
@@ -35,6 +36,7 @@ export function toVectorLiteral(v: Vector): string {
 }
 
 // 100 rows per INSERT keeps each statement well under Postgres's 65,535-parameter limit
+// (10 params/row) and the text payload at ~1.5 MB.
 const UPSERT_BATCH_SIZE = 100;
 
 function buildUpsert(chunks: StoredChunk[]): Prisma.Sql {
@@ -45,7 +47,7 @@ function buildUpsert(chunks: StoredChunk[]): Prisma.Sql {
         )`,
     );
     // ON CONFLICT on (doc_id, chunk_index): re-storing "chunk 3 of shipping-policy" replaces it,
-    // so running ingest twice gives the same rows, never duplicates.
+    // so running ingest twice gives the same rows, never duplicates (contract item 7).
     return Prisma.sql`
         INSERT INTO document_chunks
             (id, doc_id, doc_title, page, section, section_title, chunk_index, content, content_hash, embedding)
@@ -68,6 +70,24 @@ export async function upsertChunks(chunks: StoredChunk[]): Promise<number> {
     const statements = splitIntoBatches(chunks, UPSERT_BATCH_SIZE).map((batch) => prisma.$executeRaw(buildUpsert(batch)));
     const counts = await prisma.$transaction(statements);
     return counts.reduce((sum, n) => sum + n, 0);
+}
+
+// Part 3: re-ingest ONE document = delete all its rows + insert the new ones, in ONE transaction
+//. Search never sees a half-replaced document, and chunks that
+// disappeared (the document got shorter) are gone. If anything fails, the old rows stay.
+export async function replaceDocChunks(docId: string, chunks: StoredChunk[]): Promise<{ deleted: number; inserted: number }> {
+    const foreign = chunks.find((c) => c.docId !== docId);
+    if (foreign) throw new Error(`replaceDocChunks: chunk ${foreign.id} does not belong to ${docId}`);
+    const inserts = splitIntoBatches(chunks, UPSERT_BATCH_SIZE).map((batch) => prisma.$executeRaw(buildUpsert(batch)));
+    const [deleted, ...counts] = await prisma.$transaction([prisma.documentChunk.deleteMany({ where: { docId } }), ...inserts]);
+    return { deleted: deleted.count, inserted: counts.reduce((sum: number, n) => sum + Number(n), 0) };
+}
+
+// Which documents are in the table, and how many chunks each. Ingest uses it to spot leftovers
+// that would otherwise pollute real search results.
+export async function listStoredDocuments(): Promise<{ docId: string; chunks: number }[]> {
+    const groups = await prisma.documentChunk.groupBy({ by: ["docId"], _count: { _all: true }, orderBy: { docId: "asc" } });
+    return groups.map((g) => ({ docId: g.docId, chunks: g._count._all }));
 }
 
 // No vector involved → the normal Prisma client.
