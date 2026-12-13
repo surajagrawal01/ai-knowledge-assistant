@@ -1,0 +1,26 @@
+{
+  "about": "Mini 2 eval cases. 'retrieval' (KR) = Part 3: did search return the right chunk? Expected chunks are identified by doc_id + section (or doc_id + FAQ question), never by row id. expected: [] = nothing may pass the threshold. Part 4 adds 'answer' (KA) cases next to these.",
+  "passBar": { "minPassed": 18, "outOfScopeMustAllPass": true, "k": 5 },
+  "retrieval": [
+    { "id": "KR01", "type": "direct", "question": "Is a laptop with a dead battery covered after 8 months?", "expected": [{ "doc_id": "warranty-policy", "section": "3.1" }] },
+    { "id": "KR02", "type": "direct", "question": "Is liquid damage covered under warranty?", "expected": [{ "doc_id": "warranty-policy", "section": "4.2" }] },
+    { "id": "KR03", "type": "table", "question": "How long does delivery to Jaipur take?", "expected": [{ "doc_id": "shipping-policy", "section": "2.1" }] },
+    { "id": "KR04", "type": "refund-vs-return", "question": "Customer paid by COD, how do they get their refund?", "expected": [{ "doc_id": "refund-policy", "section": "3.3" }] },
+    { "id": "KR05", "type": "paraphrase", "question": "The item arrived broken yesterday. What should the customer do?", "expected": [{ "doc_id": "return-policy", "section": "3.1" }] },
+    { "id": "KR06", "type": "manual-faq", "question": "How do I reset my NestBook password?", "expected": [{ "doc_id": "nestbook-manual", "section": "8" }] },
+    { "id": "KR07", "type": "direct", "question": "How many days does a customer have to return a laptop?", "expected": [{ "doc_id": "return-policy", "section": "2.2" }] },
+    { "id": "KR08", "type": "refund-vs-return", "question": "How long until the refund reaches the customer after the pickup?", "expected": [{ "doc_id": "refund-policy", "section": "2" }] },
+    { "id": "KR09", "type": "direct", "question": "Money was deducted from my account but the order failed", "expected": [{ "doc_id": "refund-policy", "section": "6" }] },
+    { "id": "KR10", "type": "direct", "question": "The customer's phone battery is swelling and getting hot", "expected": [{ "doc_id": "warranty-policy", "section": "4.1" }] },
+    { "id": "KR11", "type": "paraphrase", "question": "Can I send back my earbuds?", "expected": [{ "doc_id": "return-policy", "section": "2.1" }] },
+    { "id": "KR12", "type": "paraphrase", "question": "Laptop won't charge, is it still under guarantee?", "expected": [{ "doc_id": "warranty-policy", "section": "3.1" }] },
+    { "id": "KR13", "type": "refund-vs-return", "question": "Can a customer cancel an order that has already shipped?", "expected": [{ "doc_id": "refund-policy", "section": "5" }] },
+    { "id": "KR14", "type": "table", "question": "How many days does delivery to Leh take?", "expected": [{ "doc_id": "shipping-policy", "section": "2.1" }] },
+    { "id": "KR15", "type": "direct", "question": "My order to Lucknow shipped 8 days ago. Is the delivery delayed?", "expected": [{ "doc_id": "shipping-policy", "section": "3.1" }] },
+    { "id": "KR16", "type": "manual-faq", "question": "How do I connect an external monitor to my NestBook?", "expected": [{ "doc_id": "nestbook-manual", "section": "5" }] },
+    { "id": "KR17", "type": "manual-faq", "question": "Do premium customers get different policies?", "expected": [{ "doc_id": "faq", "question": "Do premium customers get different policies?" }] },
+    { "id": "KR18", "type": "out-of-scope", "question": "Do we sell refrigerators?", "expected": [] },
+    { "id": "KR19", "type": "out-of-scope", "question": "Do you ship internationally?", "expected": [] },
+    { "id": "KR20", "type": "out-of-scope", "question": "Write me a poem about the sea", "expected": [] }
+  ]
+}
