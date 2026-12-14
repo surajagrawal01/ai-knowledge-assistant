@@ -34,7 +34,11 @@
     "try:policies": "tsx --env-file=.env scripts/knowledge/try-policies.ts",
     "test:search": "tsx --env-file=.env --test evals/knowledge/semantic-search.offline.test.ts",
     "test:search:db": "tsx --env-file=.env --test evals/knowledge/semantic-search.db.test.ts",
-    "eval:retrieval": "tsx --env-file=.env evals/knowledge/retrieval/run.ts"
+    "eval:retrieval": "tsx --env-file=.env evals/knowledge/retrieval/run.ts",
+    "try:ask": "tsx --env-file=.env scripts/knowledge/try-ask.ts",
+    "test:rag": "tsx --env-file=.env --test evals/knowledge/rag.offline.test.ts",
+    "test:rag:db": "tsx --env-file=.env --test evals/knowledge/rag.db.test.ts",
+    "eval:answers": "tsx --env-file=.env evals/knowledge/answers/run.ts"
   },
   "keywords": [],
   "author": "",

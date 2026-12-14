@@ -1,7 +1,7 @@
 // Public entry of the knowledge module (Mini 2). Scripts, evals, routes and (later) other
 // modules import from HERE only.
 // Part 2: storage + similarity search. Part 3: ingest + searchPolicies + /api/knowledge/search.
-// Part 4 adds RAG answers.
+// Part 4: RAG answers (askKnowledge) + /api/knowledge/ask.
 export {
     storeChunks,
     searchKnowledge,
@@ -12,6 +12,39 @@ export {
     contentHash,
 } from "./knowledge.service.js";
 export { knowledgeRouter } from "./knowledge.routes.js";
+// Part 4: RAG. askKnowledge is what the route (and later Mini 3) calls; the rest is exported
+// for scripts and offline tests (each step is a small pure function).
+export {
+    askKnowledge,
+    answerFromSources,
+    prepareSources,
+    checkAnswer,
+    extractMarkers,
+    stripMarkers,
+    type SourceEntry,
+    type CheckedAnswer,
+} from "./rag.service.js";
+export { RAG_SYSTEM_PROMPT, buildRagUserMessage, escapeForPrompt, groundingRetryFeedback, type PromptSource } from "./rag.prompt.js";
+export {
+    AskRequestSchema,
+    RagAnswerSchema,
+    CitationSchema,
+    RagSourceSchema,
+    NOT_FOUND_MESSAGE,
+    MAX_SOURCES,
+    MIN_QUESTION_CHARS,
+    MAX_QUESTION_CHARS,
+    SOURCE_ID_PATTERN,
+    type AskRequest,
+    type AskResponse,
+    type AskAnswer,
+    type AskFailure,
+    type AskStats,
+    type Citation,
+    type RagAnswer,
+    type RagSource,
+    type RefusedBy,
+} from "./rag.schema.js";
 export {
     ChunkInputSchema,
     SearchOptionsSchema,

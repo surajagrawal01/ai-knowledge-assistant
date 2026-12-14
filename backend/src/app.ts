@@ -19,7 +19,7 @@ app.get("/health", (_req, res) => res.json({ ok: true }));
 app.use("/api/extract", ticketExtractorRouter);   //← Step 1
 app.use("/api/agent/chat", supportAgentRouter);   //← Step 2 (B2)
 app.use("/api/triage", triageRouter);             //← Step 2 (Part C)
-app.use("/api/knowledge", knowledgeRouter);       //← Mini 2 Part 3: POST /api/knowledge/search
+app.use("/api/knowledge", knowledgeRouter);       //← Mini 2 Part 3: POST /api/knowledge/search · Part 4: POST /api/knowledge/ask
 
 // Error middleware: 4 arguments tells Express "this handles errors"
 app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
