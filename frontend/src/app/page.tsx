@@ -15,6 +15,7 @@ export default function Home() {
     <main className="flex flex-col gap-4 p-8">
       <p>ElectroNest Ops Assistant: {status}</p>
       <Link href="/triage" className="text-blue-600 hover:underline">→ Ticket Triage</Link>
+      <Link href="/knowledge" className="text-blue-600 hover:underline">→ Policy Knowledge</Link>
     </main>
   );
 }

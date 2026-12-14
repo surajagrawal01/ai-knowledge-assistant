@@ -4,6 +4,7 @@
 //   backend/src/modules/support-agent/trace.ts               → TraceStep
 //   backend/src/modules/support-agent/support-agent.schema.ts → ChatResponse
 //   backend/src/modules/triage/triage.schema.ts               → TriageResponse, ConfirmResponse
+//   backend/src/modules/knowledge/rag.schema.ts               → AskResponse, Citation, RagSource
 
 export type TicketCategory = "refund" | "return" | "replacement" | "cancellation" | "delivery" | "warranty" | "payment" | "other";
 export type TicketPriority = "low" | "medium" | "high";
@@ -75,3 +76,46 @@ export type ChatResponse = {
     trace: TraceStep[];
     stats: { runId: string; modelCalls: number; toolCalls: number; ms: number; tokens: { input: number; output: number } };
 };
+
+// ── Mini 2 Part 4: POST /api/knowledge/ask ─────────────────────────────────────────────────
+
+// The one refusal phrase. Same text as NOT_FOUND_MESSAGE in rag.schema.ts.
+export const NOT_FOUND_MESSAGE = "I couldn't find this in our policies.";
+
+export type Citation = {
+    sourceId: string;            // "S1": matches the [S1] marker in the answer
+    chunkId: string;             // "warranty-policy#002"
+    docTitle: string;
+    page: number | null;
+    section: string | null;      // "3.1", no §
+    sectionTitle: string | null;
+    label: string;               // "Warranty Policy, p.2, §3.1 (Coverage Period and Covered Defects)"
+};
+
+export type RagSource = {
+    sourceId: string;
+    chunkId: string;
+    docId: string;
+    docTitle: string;
+    page: number | null;
+    section: string | null;
+    sectionTitle: string | null;
+    content: string;
+    score: number;
+    cited: boolean;
+};
+
+export type AskStats = {
+    refusedBy: "threshold" | "model" | "ungrounded" | null;
+    llmCalls: number;
+    inputTokens: number;
+    outputTokens: number;
+    droppedCitations: string[];
+    searchMs: number;
+    generateMs: number;
+    totalMs: number;
+};
+
+export type AskResponse =
+    | { ok: true; found: boolean; answer: string | null; citations: Citation[]; sources: RagSource[]; stats: AskStats }
+    | { ok: false; code: "INVALID_INPUT" | "SEARCH_FAILED" | "ANSWER_FAILED"; message: string };
