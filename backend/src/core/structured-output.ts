@@ -1,8 +1,7 @@
 // GENERIC: any Zod schema + prompt → validated data, with retry-with-feedback.
-// It knows NOTHING about tickets. When a second module needs it (Mini 2 RAG answers),
-// it moves to core. Until then it lives here.
+// It knows NOTHING about tickets or policies.
 import { z } from "zod";
-import { addUsage, generateJson, LlmApiError, ZERO_USAGE, type Usage } from "../../core/llm.js";
+import { addUsage, generateJson, LlmApiError, ZERO_USAGE, type Usage } from "./llm.js";
 
 export type StructuredFailureReason = "api" | "not_json" | "schema";
 

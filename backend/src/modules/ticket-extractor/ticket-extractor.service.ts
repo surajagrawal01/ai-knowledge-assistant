@@ -1,6 +1,6 @@
 // Never throws for AI failures (F1). Bugs still throw and become a 500 in the route.
 
-import { generateStructured } from "./structured-output.js";
+import { generateStructured } from "../../core/structured-output.js";
 import { checkExtractionLocally } from "./ticket-extractor.checks.js";
 import { buildUserContent, EXTRACTION_SYSTEM_PROMPT } from "./ticket.prompt.js";
 import { ExtractResult, MAX_MESSAGE_LENGTH, TicketExtractionSchema } from "./ticket.schema.js";
