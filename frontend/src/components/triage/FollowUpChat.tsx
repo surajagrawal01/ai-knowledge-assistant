@@ -42,7 +42,7 @@ export function FollowUpChat() {
     }
 
     return (
-        <section className="app-panel followup-panel flex flex-col gap-3 rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
+        <section className="app-panel followup-panel flex flex-col gap-3 rounded-lg border border-neutral-200 p-4">
             <header className="panel-heading flex items-baseline justify-between">
                 <div>
                     <h2 className="text-base font-semibold">Ask a follow-up</h2>
@@ -55,7 +55,7 @@ export function FollowUpChat() {
                     {messages.map((m, i) => (
                         <li
                             key={i}
-                            className={`conversation-bubble max-w-[85%] whitespace-pre-wrap rounded-md px-3 py-2 ${m.role === "user" ? "self-end text-white" : "self-start bg-neutral-100 dark:bg-neutral-900"
+                            className={`conversation-bubble max-w-[85%] whitespace-pre-wrap rounded-md px-3 py-2 ${m.role === "user" ? "self-end text-white" : "self-start bg-neutral-100"
                                 }`}
                         >
                             {m.text}
@@ -77,7 +77,7 @@ export function FollowUpChat() {
                     maxLength={2000}
                     disabled={busy || full}
                     placeholder={full ? "Conversation is full: reload to start over" : "e.g. Does C002 have other orders?"}
-                    className="followup-input flex-1 rounded-md border border-neutral-300 bg-transparent px-3 py-2 text-sm focus:outline-none dark:border-neutral-700"
+                    className="followup-input flex-1 rounded-md border border-neutral-300 bg-transparent px-3 py-2 text-sm focus:outline-none"
                 />
                 <button
                     type="submit"

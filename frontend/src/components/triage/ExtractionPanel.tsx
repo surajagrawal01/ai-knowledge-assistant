@@ -34,13 +34,13 @@ export function ExtractionPanel({ extracted, warnings }: { extracted: TicketExtr
                 ))}
             </dl>
             {warnings.length > 0 && (
-                <ul className="text-xs text-amber-700 dark:text-amber-400">
+                <ul className="extraction-warnings text-sm text-amber-800">
                     {warnings.map((w) => <li key={w}>⚠ {w}</li>)}
                 </ul>
             )}
             <details className="text-xs">
                 <summary className="cursor-pointer text-neutral-500">raw JSON</summary>
-                <pre className="mt-2 overflow-x-auto rounded bg-neutral-100 p-2 dark:bg-neutral-900">{JSON.stringify(extracted, null, 2)}</pre>
+                <pre className="raw-json mt-2 overflow-x-auto rounded p-3">{JSON.stringify(extracted, null, 2)}</pre>
             </details>
         </Panel>
     );

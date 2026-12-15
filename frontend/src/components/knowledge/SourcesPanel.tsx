@@ -9,7 +9,7 @@ function where(s: RagSource): string {
 export function SourcesPanel({ sources, openId, onToggle }: { sources: RagSource[]; openId: string | null; onToggle: (sourceId: string) => void }) {
     const cited = sources.filter((s) => s.cited).length;
     return (
-        <section className="app-panel sources-panel flex flex-col gap-2 rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
+        <section className="app-panel sources-panel flex flex-col gap-2 rounded-lg border border-neutral-200 p-4">
             <h2 className="panel-heading text-sm font-semibold">
                 Sources <span className="font-normal normal-case text-neutral-500">({sources.length} retrieved, {cited} cited)</span>
             </h2>
@@ -28,7 +28,7 @@ export function SourcesPanel({ sources, openId, onToggle }: { sources: RagSource
                                 <span className="source-toggle-label">{open ? "Hide text" : "Show text"}</span>
                             </button>
                             {open && (
-                                <pre className="mt-2 whitespace-pre-wrap rounded bg-neutral-50 p-3 font-sans text-sm text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200">
+                                <pre className="source-content mt-2 whitespace-pre-wrap rounded p-3 font-sans">
                                     {s.content}
                                 </pre>
                             )}

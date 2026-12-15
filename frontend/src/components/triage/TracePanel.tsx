@@ -31,7 +31,7 @@ export function TraceList({ trace }: { trace: TraceStep[] }) {
                 }
                 if (s.type === "guardrail") {
                     return (
-                        <li key={i} className="flex gap-2 text-xs text-amber-700 dark:text-amber-400">
+                        <li key={i} className="flex gap-2 text-sm text-amber-800">
                             <span className="w-6 shrink-0 text-right text-neutral-400">{s.step}</span>
                             <span>🛡 {s.kind}: {s.detail}</span>
                         </li>
