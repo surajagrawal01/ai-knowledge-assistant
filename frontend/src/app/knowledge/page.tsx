@@ -62,14 +62,15 @@ export default function KnowledgePage() {
     const result = status.state === "result" ? status.result : null;
 
     return (
-        <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
-            <header>
-                <h1 className="text-xl font-bold">ElectroNest · Policy Knowledge</h1>
-                <p className="text-sm text-neutral-500">Answers come only from our policy documents, with the source of every claim.</p>
+        <main className="tool-page knowledge-page">
+            <header className="page-intro">
+                <div className="eyebrow">Policy and product help</div>
+                <h1>Policy knowledge</h1>
+                <p>Ask naturally. Get an answer grounded in our support documents.</p>
             </header>
 
             <form
-                className="flex flex-col gap-2"
+                className="question-composer"
                 onSubmit={(e) => {
                     e.preventDefault();
                     void ask();
@@ -86,49 +87,63 @@ export default function KnowledgePage() {
                     }}
                     rows={2}
                     maxLength={500}
-                    placeholder="Ask a policy question, e.g. Is liquid damage covered under warranty?"
-                    className="rounded-md border border-neutral-300 p-3 text-sm dark:border-neutral-700 dark:bg-neutral-900"
+                    placeholder="Ask anything about a policy, product, order, or support process…"
+                    aria-label="Your policy question"
+                    className="chat-textarea"
                 />
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="composer-bottom">
+                    <span className="composer-hint">↵ to send <span>·</span> Shift + ↵ for a new line</span>
                     <button
                         type="submit"
                         disabled={status.state === "loading" || question.trim().length < 3}
-                        className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40 dark:bg-white dark:text-neutral-900"
+                        className="send-button"
                     >
-                        {status.state === "loading" ? "Asking…" : "Ask"}
+                        {status.state === "loading" ? "Searching…" : "Ask"}
                     </button>
-                    {EXAMPLES.map((ex) => (
-                        <button
-                            key={ex}
-                            type="button"
-                            onClick={() => void ask(ex)}
-                            disabled={status.state === "loading"}
-                            className="rounded-full border border-neutral-300 px-3 py-1 text-xs text-neutral-600 hover:bg-neutral-100 disabled:opacity-40 dark:border-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-900"
-                        >
-                            {ex}
-                        </button>
-                    ))}
                 </div>
             </form>
 
-            {status.state === "loading" && <p className="animate-pulse text-sm text-neutral-500">Searching the policies, then writing a cited answer (usually 2–5 s).</p>}
+            {status.state === "idle" && (
+                <section className="suggested-questions" aria-label="Suggested questions">
+                    <span className="suggestion-label">Try one of these</span>
+                    <div className="suggestion-chips">
+                        {EXAMPLES.map((ex) => (
+                            <button
+                                key={ex}
+                                type="button"
+                                onClick={() => void ask(ex)}
+                                className="suggestion-chip"
+                            >
+                                {ex}
+                            </button>
+                        ))}
+                    </div>
+                </section>
+            )}
+
+            {status.state === "loading" && <p className="loading-note"><span className="loading-spinner" /> Searching the knowledge base for a reliable answer…</p>}
             {status.state === "error" && (
-                <p className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">{status.message}</p>
+                <p role="alert" className="error-note">{status.message}</p>
             )}
 
             {result && (
                 <>
-                    <section className="flex flex-col gap-2 rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
-                        <h2 className="text-sm font-bold uppercase tracking-wide">Answer</h2>
+                    <section className="answer-card">
+                        <div className="answer-heading">
+                            <div>
+                                <span className="answer-label">Answer</span>
+                                <span className="answer-grounded">Grounded in support documents</span>
+                            </div>
+                        </div>
                         {result.found && result.answer ? (
                             <AnswerText answer={result.answer} citations={result.citations} onSelect={showSource} />
                         ) : (
                             <>
-                                <p className="font-medium">{NOT_FOUND_MESSAGE}</p>
-                                {result.stats.refusedBy && <p className="text-xs text-neutral-500">{REFUSAL_NOTES[result.stats.refusedBy]} Check with a team lead if you need this.</p>}
+                                <p className="answer-not-found">{NOT_FOUND_MESSAGE}</p>
+                                {result.stats.refusedBy && <p className="answer-refusal">{REFUSAL_NOTES[result.stats.refusedBy]} Check with a team lead if you need this.</p>}
                             </>
                         )}
-                        <p className="text-xs text-neutral-400">
+                        <p className="answer-stats">
                             {result.stats.llmCalls} AI call{result.stats.llmCalls === 1 ? "" : "s"} · {result.stats.inputTokens + result.stats.outputTokens} tokens · {(result.stats.totalMs / 1000).toFixed(1)} s
                         </p>
                     </section>

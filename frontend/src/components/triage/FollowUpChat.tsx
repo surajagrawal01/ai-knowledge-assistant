@@ -42,18 +42,20 @@ export function FollowUpChat() {
     }
 
     return (
-        <section className="flex flex-col gap-3 rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
-            <header className="flex items-baseline justify-between">
-                <h2 className="text-sm font-bold uppercase tracking-wide">Ask a follow-up</h2>
-                <span className="text-xs text-neutral-500">Part B · /api/agent/chat</span>
+        <section className="app-panel followup-panel flex flex-col gap-3 rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
+            <header className="panel-heading flex items-baseline justify-between">
+                <div>
+                    <h2 className="text-base font-semibold">Ask a follow-up</h2>
+                </div>
+                <span className="panel-part text-xs text-neutral-500">Part B</span>
             </header>
 
             {messages.length > 0 && (
-                <ul className="flex flex-col gap-2 text-sm">
+                <ul className="conversation-list flex flex-col gap-2 text-sm">
                     {messages.map((m, i) => (
                         <li
                             key={i}
-                            className={`max-w-[85%] whitespace-pre-wrap rounded-md px-3 py-2 ${m.role === "user" ? "self-end bg-blue-600 text-white" : "self-start bg-neutral-100 dark:bg-neutral-900"
+                            className={`conversation-bubble max-w-[85%] whitespace-pre-wrap rounded-md px-3 py-2 ${m.role === "user" ? "self-end text-white" : "self-start bg-neutral-100 dark:bg-neutral-900"
                                 }`}
                         >
                             {m.text}
@@ -63,7 +65,7 @@ export function FollowUpChat() {
             )}
 
             <form
-                className="flex gap-2"
+                className="followup-composer flex gap-2"
                 onSubmit={(e) => {
                     e.preventDefault();
                     void send();
@@ -75,12 +77,12 @@ export function FollowUpChat() {
                     maxLength={2000}
                     disabled={busy || full}
                     placeholder={full ? "Conversation is full: reload to start over" : "e.g. Does C002 have other orders?"}
-                    className="flex-1 rounded-md border border-neutral-300 bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-neutral-700"
+                    className="followup-input flex-1 rounded-md border border-neutral-300 bg-transparent px-3 py-2 text-sm focus:outline-none dark:border-neutral-700"
                 />
                 <button
                     type="submit"
                     disabled={busy || full || draft.trim() === ""}
-                    className="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                    className="send-button"
                 >
                     {busy ? "…" : "Send"}
                 </button>

@@ -11,12 +11,12 @@ export type Decision =
     | { state: "rejected" }
     | { state: "error"; message: string };
 
-const ACTION_LABELS: Record<TriageAction, { icon: string; label: string; tone: string }> = {
-    create_ticket: { icon: "✅", label: "Create ticket", tone: "text-green-700 dark:text-green-400" },
-    link_existing_ticket: { icon: "🔗", label: "Link existing ticket", tone: "text-blue-700 dark:text-blue-400" },
-    ask_customer: { icon: "❓", label: "Ask the customer", tone: "text-amber-700 dark:text-amber-400" },
-    reply_only: { icon: "💬", label: "Reply only, no ticket", tone: "text-neutral-700 dark:text-neutral-300" },
-    escalate_to_human: { icon: "🚨", label: "Escalate to a human", tone: "text-red-700 dark:text-red-400" },
+const ACTION_LABELS: Record<TriageAction, { label: string }> = {
+    create_ticket: { label: "Create ticket" },
+    link_existing_ticket: { label: "Link existing ticket" },
+    ask_customer: { label: "Ask the customer" },
+    reply_only: { label: "Reply only, no ticket" },
+    escalate_to_human: { label: "Escalate to a human" },
 };
 
 type Props = {
@@ -46,9 +46,7 @@ export function SuggestionPanel({ result, decision, onConfirm, onReject }: Props
 
     return (
         <Panel step="③" title="Suggestion" part="Part C">
-            <div className={`text-lg font-semibold ${action.tone}`}>
-                {action.icon} {action.label}
-            </div>
+            <div className="suggestion-action">{action.label}</div>
 
             {s.proposed_ticket && (
                 <div className="rounded-md bg-neutral-100 p-3 text-sm dark:bg-neutral-900">
@@ -87,7 +85,7 @@ export function SuggestionPanel({ result, decision, onConfirm, onReject }: Props
             <div className="text-sm">
                 <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold uppercase text-neutral-500">Reply draft</span>
-                    <button type="button" onClick={copyReply} className="text-xs text-blue-600 hover:underline">
+                    <button type="button" onClick={copyReply} className="copy-reply-button">
                         {copied ? "copied ✓" : "copy"}
                     </button>
                 </div>
@@ -100,7 +98,7 @@ export function SuggestionPanel({ result, decision, onConfirm, onReject }: Props
                         type="button"
                         onClick={onConfirm}
                         disabled={decided}
-                        className="flex-1 rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="confirm-button flex-1 rounded-md px-3 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         {decision.state === "confirming" ? "Creating…" : "Yes, create"}
                     </button>

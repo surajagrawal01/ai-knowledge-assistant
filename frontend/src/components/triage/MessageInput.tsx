@@ -26,43 +26,51 @@ type Props = {
 export function MessageInput({ value, onChange, onSubmit, busy }: Props) {
     const empty = value.trim() === "";
     return (
-        <section className="flex flex-col gap-3">
-            <label htmlFor="customer-message" className="text-sm font-semibold">
-                Customer message
+        <section className="message-composer">
+            <label htmlFor="customer-message" className="composer-title">
+                <span>Customer message</span>
+                <span className="composer-optional">Paste a message or try a sample</span>
             </label>
-            <textarea
-                id="customer-message"
-                value={value}
-                onChange={(e) => onChange(e.target.value)}
-                onKeyDown={(e) => {
-                    if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !empty && !busy) onSubmit();
-                }}
-                maxLength={MAX_MESSAGE_LENGTH}
-                rows={3}
-                placeholder="Paste a customer message…"
-                className="w-full rounded-md border border-neutral-300 bg-transparent p-3 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-neutral-700"
-            />
-            <div className="flex flex-wrap items-center gap-2">
-                <button
-                    type="button"
-                    onClick={onSubmit}
-                    disabled={empty || busy}
-                    className="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                    {busy ? "Investigating…" : "Triage"}
-                </button>
-                <span className="ml-2 text-xs text-neutral-500">Try:</span>
-                {SAMPLES.map((s) => (
+            <div className="message-input-wrap">
+                <textarea
+                    id="customer-message"
+                    value={value}
+                    onChange={(e) => onChange(e.target.value)}
+                    onKeyDown={(e) => {
+                        if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !empty && !busy) onSubmit();
+                    }}
+                    maxLength={MAX_MESSAGE_LENGTH}
+                    rows={4}
+                    placeholder="Paste the customer’s message here…"
+                    className="message-textarea"
+                />
+                <div className="message-composer-bottom">
+                    <span className="composer-hint">⌘ / Ctrl + Enter to triage</span>
                     <button
-                        key={s.label}
                         type="button"
-                        disabled={busy}
-                        onClick={() => onChange(s.message)}
-                        className="rounded-full border border-neutral-300 px-3 py-1 text-xs hover:bg-neutral-100 disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-800"
+                        onClick={onSubmit}
+                        disabled={empty || busy}
+                        className="send-button"
                     >
-                        {s.label}
+                        {busy ? "Investigating…" : "Review message"}
                     </button>
-                ))}
+                </div>
+            </div>
+            <div className="sample-row">
+                <span className="suggestion-label">Examples</span>
+                <div className="suggestion-chips">
+                    {SAMPLES.map((s) => (
+                        <button
+                            key={s.label}
+                            type="button"
+                            disabled={busy}
+                            onClick={() => onChange(s.message)}
+                            className="suggestion-chip"
+                        >
+                            {s.label}
+                        </button>
+                    ))}
+                </div>
             </div>
         </section>
     );

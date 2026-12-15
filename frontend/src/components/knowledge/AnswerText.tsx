@@ -19,7 +19,7 @@ export function AnswerText({ answer, citations, onSelect }: { answer: string; ci
                         type="button"
                         onClick={() => onSelect(id)}
                         title={c.label}
-                        className="mx-0.5 inline-block rounded bg-blue-100 px-1.5 py-0.5 align-baseline text-xs font-medium text-blue-800 hover:bg-blue-200 dark:bg-blue-950 dark:text-blue-300"
+                        className="citation-chip mx-0.5 inline-block rounded px-1.5 py-0.5 align-baseline text-xs font-medium"
                     >
                         {shortLabel(c)}
                     </button>

@@ -72,19 +72,20 @@ export default function TriagePage() {
     const note = result ? OUTCOME_NOTES[result.outcome] : undefined;
 
     return (
-        <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-6">
-            <header>
-                <h1 className="text-xl font-bold">ElectroNest · Ticket Triage</h1>
-                <p className="text-sm text-neutral-500">A reads · B checks · C suggests · you approve</p>
+        <main className="tool-page triage-page">
+            <header className="page-intro">
+                <div className="eyebrow">Incoming customer messages</div>
+                <h1>Ticket triage</h1>
+                <p>Get the full picture, then decide what happens next.</p>
             </header>
 
             <MessageInput value={message} onChange={setMessage} onSubmit={runTriage} busy={status.state === "loading"} />
 
             {status.state === "loading" && (
-                <p className="animate-pulse text-sm text-neutral-500">Investigating… reading the message, then checking the database (usually 3–10 s).</p>
+                <p className="loading-note"><span className="loading-spinner" /> Investigating the message and checking relevant details…</p>
             )}
             {status.state === "error" && (
-                <p className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
+                <p role="alert" className="error-note">
                     {status.message}
                 </p>
             )}
@@ -92,7 +93,7 @@ export default function TriagePage() {
             {result && (
                 <>
                     {note && (
-                        <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300">
+                        <p className="notice-note">
                             {note}
                         </p>
                     )}
@@ -111,16 +112,16 @@ export default function TriagePage() {
                     </div>
 
                     {decision.state === "confirmed" && (
-                        <p className="rounded-md border border-green-300 bg-green-50 p-3 text-sm font-semibold text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-300">
+                        <p className="success-note">
                             ✔ Ticket {decision.ticketId} {decision.alreadyConfirmed ? "was already created" : "created"}
                         </p>
                     )}
                     {decision.state === "rejected" && (
-                        <p className="rounded-md border border-neutral-300 p-3 text-sm text-neutral-600 dark:border-neutral-700">
+                        <p className="muted-note">
                             Rejected: nothing was created.
                         </p>
                     )}
-                    {decision.state === "error" && <p className="text-sm text-red-600">{decision.message}</p>}
+                    {decision.state === "error" && <p role="alert" className="error-note">{decision.message}</p>}
                 </>
             )}
 
